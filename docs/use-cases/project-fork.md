@@ -1,35 +1,35 @@
 # Use case: a project-local fork
 
-Not every write-up needs a new site. One real adoption of this skill lives
-inside an existing documentation site — a technical blog with its own
-`mkdocs.yml`, its own `docs/blog/posts/`, and its own cross-linked
-`docs/architecture/` and `docs/best-practices/` pages already in place.
-Running the general skill's Phases 1–5 there would mean scaffolding a
-second, redundant site next to one that already exists.
+Not every write-up needs a new site. The
+[**SDLC knowledge base**](https://hkvalheim.github.io/sdlc/) is a Norwegian
+site about agentic software development with a blog of more than 80 posts,
+many of them built from talks with this skill. Scaffolding a second site
+there would make no sense, so the repository keeps its own adapted copy at
+`.claude/skills/conference-notes/`.
 
-Instead, that repo keeps its own copy at `.claude/skills/conference-notes/`
-— a **project-local fork**, not just an installed copy — adapted to:
+## What the fork changes
 
-- Write one new blog post into the existing `docs/blog/posts/`, instead of
-  scaffolding a new `docs/` tree.
-- Add cross-links from that post into the site's existing architecture and
-  best-practices pages, matching conventions the general skill has no way to
-  know about.
-- Bundle its own copies of `scripts/parse_vtt.py` and
-  `scripts/extract_frames.sh`, so the fork works even on a machine that has
-  never installed the user-level skill.
-- Add a `Phase R` retrofit step, matching the general skill's own
-  "retrofitting screenshots onto existing write-ups" workflow, for posts
-  written before this pattern existed.
-- Add a prerequisites table specific to that repo's own build tooling.
-- Add a step to cross-check a video's actual recording date against its
-  upload date — useful in any repo publishing dated posts, not something
-  the general skill assumes.
+The transcript and screenshot steps are the same as in the general skill.
+The fork replaces what happens after them:
 
-Phase 0/0b's transcript and frame-extraction mechanics don't need to
-change — they're identical regardless of where the output ends up. Only the
-"what happens after the transcript exists" phases (1–5 in the general skill)
-get replaced with whatever that project's site actually needs.
+- It writes one post into the existing `docs/blog/posts/`, with the site's
+  front matter, and ends every post with the same four sections.
+- It adds two to five cross-links from the new post into the site's existing
+  architecture, best-practice and glossary pages, and lists each edit in the
+  post.
+- It adds each source to a data file that drives the site's reading list.
+- It brings its own copies of `parse_vtt.py` and `extract_frames.sh`, so it
+  works on a machine without the general skill.
+- It sets the site's own image quality and naming, and checks the recording
+  date against the upload date.
 
-See [Extending the skill](../extending.md) for how to set this up in your
-own repo.
+## What it taught the general skill
+
+Running the skill on dozens of talks in one site surfaced most of the checks
+now in the general version: choosing the `en-orig` caption track, reading
+speakers' name tags in panels, computing anchors for Norwegian headings,
+cheap probing with two-second downloads, and pixel-matching when adding
+timestamp links to published images.
+
+See [Extending the skill](../extending.md) to set up a fork in your own
+repository.

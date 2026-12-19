@@ -1,5 +1,5 @@
 site_name: conference-notes
-site_description: An agent skill that turns conference material into a published MkDocs site
+site_description: An agent skill that turns talk recordings into written-up pages with quotes and screenshots linked to the exact second
 site_url: https://hkvalheim.github.io/conference-notes/
 repo_url: https://github.com/hkvalheim/conference-notes
 repo_name: hkvalheim/conference-notes
@@ -29,15 +29,21 @@ nav:
   - Overview: index.md
   - Installation: installation.md
   - How it works: how-it-works.md
+  - Platforms and limitations: limitations.md
   - Security considerations: security.md
   - Use cases:
     - Standalone conference site: use-cases/standalone-site.md
     - Project-local fork: use-cases/project-fork.md
   - Extending the skill: extending.md
+  - Changelog: https://github.com/hkvalheim/conference-notes/blob/main/CHANGELOG.md
 
 plugins:
   - search:
       lang: en
+
+copyright: >
+  conference-notes is MIT licensed.
+  Report a problem: <a href="https://github.com/hkvalheim/conference-notes/issues">GitHub issues</a>.
 
 extra_javascript:
   - https://unpkg.com/mermaid@11/dist/mermaid.min.js

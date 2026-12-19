@@ -25,6 +25,7 @@ Targets:
   copilot                ~/.copilot/skills
   copilot-agents         ~/.agents/skills          (shared cross-tool convention)
   copilot-project        <cwd>/.agents/skills       (Copilot CLI monorepo discovery)
+  github-project         <cwd>/.github/skills       (GitHub Copilot's own project folder)
   custom <dest>          any directory you provide
 
 Examples:
@@ -52,6 +53,7 @@ case "$target" in
   copilot)              dest="$HOME/.copilot/skills" ;;
   copilot-agents)       dest="$HOME/.agents/skills" ;;
   copilot-project)      dest="$PWD/.agents/skills" ;;
+  github-project)       dest="$PWD/.github/skills" ;;
   custom)
     if [ $# -lt 2 ]; then
       echo "error: 'custom' target requires a destination path" >&2
@@ -90,5 +92,8 @@ echo "  - $SKILL -> $target_dir"
 rm -rf "$target_dir"
 mkdir -p "$target_dir"
 cp -r "$src/." "$target_dir/"
+# Drop local build artefacts (pytest/python runs leave these next to the scripts)
+find "$target_dir" \( -name '__pycache__' -o -name '.pytest_cache' \) -type d -prune -exec rm -rf {} +
+find "$target_dir" \( -name '*.pyc' -o -name '.DS_Store' \) -type f -delete
 
 echo "Done. Installed: $SKILL"

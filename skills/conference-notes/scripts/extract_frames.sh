@@ -9,6 +9,7 @@
 #     00:03:12 00:14:05 00:27:40
 #
 # Writes one JPEG per timestamp, named frame-HHMMSS.jpg, into OUTPUT_DIR.
+# Rename the frames you keep for what they show before publishing them.
 set -euo pipefail
 
 if [ "$#" -lt 3 ]; then
@@ -36,6 +37,9 @@ for ts in "$@"; do
   fi
   safe_ts="${ts//:/}"
   out="$outdir/frame-${safe_ts}.jpg"
-  ffmpeg -y -ss "$ts" -i "$video" -frames:v 1 -q:v 3 "$out" -loglevel error
+  # -strict unofficial: some YouTube formats carry limited-range ("tv") YUV,
+  # which ffmpeg's JPEG encoder otherwise refuses with "Non full-range YUV is
+  # non-standard". It changes nothing for full-range input.
+  ffmpeg -y -ss "$ts" -i "$video" -frames:v 1 -q:v 3 -strict unofficial "$out" -loglevel error
   echo "Wrote: $out" >&2
 done

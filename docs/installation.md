@@ -1,30 +1,34 @@
 # Installation
 
-Pick whichever fits how you manage agent skills. All three install the same
-`skills/conference-notes/` folder (`SKILL.md` + its two helper scripts).
+All three options install the same folder, `skills/conference-notes/`:
+`SKILL.md`, its `references/` and its two helper scripts.
 
-## Option 1 — `gh skill install`
+## Option 1: `gh skill install`
 
-GitHub CLI's native agent-skills support (public preview, CLI v2.90.0+).
-Discovers the skill via this repo's `skills/conference-notes/SKILL.md` and
-writes provenance (repo, ref, tree SHA) into the installed copy's
-frontmatter.
+Needs GitHub CLI 2.90.0 or later. `gh skill` is in public preview and may
+change. It writes where the skill came from (repository, ref and tree SHA)
+into the installed copy's front matter.
 
 ```bash
 gh skill install hkvalheim/conference-notes conference-notes
 ```
 
-## Option 2 — `npx skills add`
+To stay on a tagged release, add its version, for example
+`conference-notes@v1.0.0`. The tags are listed under
+[Releases](https://github.com/hkvalheim/conference-notes/releases).
+
+## Option 2: `npx skills add`
+
+Needs Node.js 22.20 or later.
 
 ```bash
 npx skills add hkvalheim/conference-notes
 ```
 
-## Option 3 — Clone + `install.sh`
+## Option 3: clone and `install.sh`
 
-Use this if you want the repo on disk so you can `git pull` and resync later,
-or if you want a project-local copy to adapt (see
-[Extending the skill](extending.md)).
+Use this to keep the repository on disk, update with `git pull`, or start a
+project-local copy to adapt (see [Extending the skill](extending.md)).
 
 ```bash
 git clone https://github.com/hkvalheim/conference-notes.git
@@ -32,62 +36,46 @@ cd conference-notes
 ./install.sh <target>
 ```
 
-| Target | Installs to |
-|---|---|
-| `claude-code` | `~/.claude/skills` |
-| `claude-code-project` | `<cwd>/.claude/skills` |
-| `copilot` | `~/.copilot/skills` |
-| `copilot-agents` | `~/.agents/skills` |
-| `copilot-project` | `<cwd>/.agents/skills` |
-| `custom <dest>` | any directory you provide |
+| Target | Installs to | Read by |
+|---|---|---|
+| `claude-code` | `~/.claude/skills` | Claude Code, all projects |
+| `claude-code-project` | `<cwd>/.claude/skills` | Claude Code and GitHub Copilot, this project |
+| `copilot` | `~/.copilot/skills` | GitHub Copilot, all projects |
+| `copilot-agents` | `~/.agents/skills` | GitHub Copilot and other tools that use `.agents`, all projects |
+| `copilot-project` | `<cwd>/.agents/skills` | GitHub Copilot, this project |
+| `github-project` | `<cwd>/.github/skills` | GitHub Copilot, this project |
+| `custom <dest>` | any folder you give | |
 
-Re-run `./install.sh <target>` after a `git pull` to resync an installed copy
-with the repo — it always overwrites the target with the current source, it
-never merges.
+The paths follow [Claude Code's skills docs](https://code.claude.com/docs/en/skills)
+and [GitHub's docs on agent skills](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/create-skills).
+
+`install.sh` replaces the installed copy with the one in the repository; it
+never merges. Run it again after `git pull` to update.
 
 ## Dependencies
 
-The skill itself checks for these before doing any work — see its own
-"Prerequisites" section — but for reference:
+The skill checks for its tools before it starts (see "Prerequisites" in
+`SKILL.md`). It never installs anything itself; see
+[Security considerations](security.md) for why.
 
 | Tool | Needed for |
 |---|---|
-| `yt-dlp` | Transcript + video download |
-| `ffmpeg` | Frame extraction |
-| `sips` (macOS-builtin) | HEIC → JPEG conversion |
-| `gh` | Repo creation, GitHub Pages config |
-| `mkdocs` + `mkdocs-material` | Building and serving the site |
-| `curl_cffi` (Vimeo only) | Bypassing Vimeo's Cloudflare Turnstile |
-| `mlx-whisper` (Vimeo only, Apple Silicon) | Local transcription |
+| [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) | Captions, metadata and video. Keep it up to date. |
+| [`ffmpeg`](https://ffmpeg.org/) | Frames and contact sheets |
+| `sips` (built into macOS) | HEIC to JPEG |
+| [`mkdocs-material`](https://squidfunk.github.io/mkdocs-material/) | Building and previewing the site |
+| [`gh`](https://cli.github.com/) | Creating the repository and setting up GitHub Pages (new sites only) |
+| [`mlx-whisper`](https://github.com/ml-explore/mlx-examples/tree/main/whisper) | Local transcription on Apple Silicon (Vimeo, missing or bad captions) |
+| [`curl_cffi`](https://github.com/lexiforest/curl_cffi) | Vimeo downloads |
 
-None of these are auto-installed on your behalf — see
-[Security considerations](security.md) for why that's deliberate.
-
-### Copy/paste install commands
-
-If you're setting this up on macOS with Homebrew, this gets the standard
-dependency set:
+On macOS with Homebrew:
 
 ```bash
 brew install yt-dlp ffmpeg gh
-python3 -m pip install --upgrade mkdocs mkdocs-material
+python3 -m pip install --upgrade mkdocs-material
+
+# only for Vimeo or local transcription, preferably in a venv
+python3 -m pip install --upgrade curl_cffi mlx-whisper
 ```
 
-`sips` is built into macOS, so there's nothing extra to install for HEIC →
-JPEG conversion there.
-
-If you also need the Vimeo-only extras:
-
-```bash
-python3 -m pip install --upgrade curl_cffi
-python3 -m pip install --upgrade mlx-whisper
-```
-
-And if you want a quick preflight check for the standard dependency set
-afterward:
-
-```bash
-for cmd in yt-dlp ffmpeg sips gh mkdocs; do
-  command -v "$cmd" >/dev/null 2>&1 && echo "OK      $cmd" || echo "MISSING $cmd"
-done
-```
+On Linux and Windows, see [Platforms and limitations](limitations.md).
