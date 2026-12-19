@@ -82,6 +82,32 @@ The tests run without a model or network, in CI on every pull request:
   YouTube, Whisper and manual formats and compares with a stored expected
   output. See [tests/fixtures/golden/README.md](tests/fixtures/golden/README.md).
 
+### Checking a real run
+
+`evals/check_session.py` reads a Claude Code session log
+(`~/.claude/projects/<project>/<id>.jsonl`) and checks what a
+`/conference-notes` run actually did. It looks at the tool calls, not at what
+the agent said. The checks cover:
+
+- which skill files were read, including the repo's own copy;
+- whether the video was probed with `--download-sections` before a full
+  download;
+- whether `parse_vtt.py` ran with `--duration`;
+- whether HTML entities leaked into the transcript;
+- whether frames were looked at, and whether timestamp links were written.
+
+Every commit, push and publish is listed next to the user message before it,
+for a person to judge.
+
+```bash
+python3 evals/check_session.py --latest            # newest session for this folder
+python3 evals/check_session.py LOG.jsonl --list    # the runs in a log
+python3 evals/check_session.py LOG.jsonl --run 3 --json
+```
+
+`--profile sdlc` adds one site's post conventions, as an example of
+site-specific checks.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
