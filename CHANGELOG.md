@@ -24,6 +24,8 @@ Lessons from more than 80 real runs, a fact check of the docs, and a shorter
 
 ### Added
 
+- `evals/check_session.py`: checks a real run from the Claude Code session
+  log, from what the agent did rather than what it said.
 - Tests that need no model or network, run in CI: the skill's structure
   against Anthropic's authoring guidance, a list of 15 rules that must not
   disappear in a rewrite, and golden tests of `parse_vtt.py` on caption files
