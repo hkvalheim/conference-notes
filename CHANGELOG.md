@@ -5,7 +5,7 @@ All notable changes to the skill and its documentation. Versions follow
 skill is installed or run, a minor version adds steps or checks, a patch
 fixes errors.
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-19
 
 Lessons from more than 80 real runs, a fact check of the docs, and a shorter
 `SKILL.md`.
@@ -67,5 +67,5 @@ Lessons from more than 80 real runs, a fact check of the docs, and a shorter
 
 Initial public release.
 
-[1.1.0]: https://github.com/hkvalheim/conference-notes/compare/v1.0.0...HEAD
+[1.1.0]: https://github.com/hkvalheim/conference-notes/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/hkvalheim/conference-notes/releases/tag/v1.0.0
