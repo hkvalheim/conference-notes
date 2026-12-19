@@ -1,0 +1,4 @@
+[00:00:00] Velkommen til denne økten om agenter.
+[00:00:04] Vi skal se på hvordan & hvorfor konteksten betyr mer enn modellen.
+[00:00:10] Første eksempel er en pull request uten beskrivelse.
+[00:59:58] Og med det, takk for meg.

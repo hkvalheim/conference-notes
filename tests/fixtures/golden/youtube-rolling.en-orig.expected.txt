@@ -1,0 +1,7 @@
+[00:00:00] So today I want to talk
+[00:00:02] about agents & the context they need.
+[00:00:04] >> Can you give an example?
+[00:00:06] >> Sure. A pull request with no
+[00:00:09] description is a guess for everyone.
+[00:00:11] [Applause]
+[01:00:00] Thank you all for coming.

@@ -1,38 +1,47 @@
 # Extending the skill
 
-The general-purpose skill scaffolds a brand-new MkDocs site from scratch.
-If you already have a site — a blog, a documentation hub, an internal
-wiki — and just want new talk write-ups to land inside it, fork the skill
-instead of running its scaffolding phases.
+The general skill can build a new site or add a talk to an existing one. If
+your site has conventions of its own, such as fixed closing sections,
+cross-links into other pages or a data file of sources, write them into a
+project-local copy of the skill so the agent follows them every time.
 
 ## How to fork it
 
-1. Copy `skills/conference-notes/` into your own repo, at
-   `.claude/skills/conference-notes/` (Claude Code discovers project-scoped
-   skills there recursively) or `.agents/skills/conference-notes/` (Copilot
-   CLI's project-local convention).
-2. Bring the two scripts along inside your copy's own `scripts/` directory,
-   rather than referencing the user-level install — that way your fork keeps
-   working even on a machine that's never installed the general skill.
-3. Keep Phase 0 and Phase 0b (transcript fetching, Vimeo's fallback chain)
-   as-is — they don't depend on where the output goes.
-4. Rewrite the "what happens after the transcript exists" phases to match
-   your site: where the new page goes, what frontmatter it needs, what
-   existing pages it should cross-link into, how it gets built and deployed.
-5. Update the skill's own frontmatter `description` so it accurately
-   describes what your fork does now — an agent matches on that description
-   to decide when to use it.
-6. If your site already has posts written before this pattern existed,
-   consider adding a retrofit phase — see the general skill's own
-   "Retrofitting Screenshots onto Existing Write-ups" section for the shape
-   of that workflow.
+1. Copy `skills/conference-notes/` into your repository:
+   - `.claude/skills/conference-notes/` is read by Claude Code and GitHub
+     Copilot.
+   - `.github/skills/` or `.agents/skills/` is read by GitHub Copilot.
 
-See [the project-fork use case](use-cases/project-fork.md) for a worked
-example of exactly this.
+   Claude Code loads skills in the project's `.claude/skills/` at startup.
+   Skills in a subfolder's `.claude/skills/` load the first time the agent
+   reads or edits a file in that subfolder.
+2. Keep the `scripts/` folder in your copy, so the fork works on a machine
+   without the general skill.
+3. Keep the transcript and screenshot steps (Phases 0 and 0.5) and the
+   `references/` files for Vimeo and local transcription as they are. They
+   don't depend on where the output goes.
+4. Replace what happens after the transcript with your site's rules: where
+   the page goes, its front matter, which pages it links into, and how it is
+   built and deployed.
+5. Rewrite the `description` in the front matter so it says what your fork
+   does. The agent decides when to use a skill from that text.
+6. If the site has older posts without screenshots, keep the retrofitting
+   section from `references/existing-site.md`.
+
+See [the project-local fork use case](use-cases/project-fork.md) for a real
+example.
 
 ## Keeping a fork in sync
 
-A fork is a deliberate copy, not a symlink — pulling changes from this repo
-won't automatically reach it. Revisit your fork when this skill's Phase 0/0b
-mechanics change (a new platform gotcha, a new fallback step) even if your
-own publishing phases haven't.
+A fork is a copy, so changes in this repository don't reach it by
+themselves. Check the [changelog](https://github.com/hkvalheim/conference-notes/blob/main/CHANGELOG.md)
+now and then, and copy in changes to the transcript and screenshot steps and
+the scripts, even when your own publishing steps haven't changed.
+
+## Contributing back
+
+If a run teaches you something that would help any site, such as a new
+caption problem, an `ffmpeg` error or a better check, open an issue or a pull
+request. Write it as a rule with one sentence on why, add it to the `RULES`
+list in `tests/test_skill_invariants.py` so a later rewrite can't drop it,
+and run `python3 -m pytest tests`.

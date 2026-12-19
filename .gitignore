@@ -3,3 +3,5 @@
 .idea/
 .qodo/
 site/
+__pycache__/
+.pytest_cache/

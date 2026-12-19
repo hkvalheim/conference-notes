@@ -1,131 +1,90 @@
 # How it works
 
-The skill is a set of instructions for an AI coding agent, not a standalone
-program — it works by telling the agent exactly which CLI tools to shell out
-to, in what order, and what to watch out for. Here's what each tool is for.
+The skill is a set of instructions for an AI coding agent, not a program. It
+tells the agent which command-line tools to run, in what order, and what to
+check along the way. The agent's own model does the reading and writing.
 
-## Stack overview
-
-This layered view shows the stack from the underlying hardware up to the AI
-agent using the skill. The model belongs to the host agent, not to the skill
-itself — the skill contributes the workflow, tool choices, and guardrails.
+## The steps
 
 ```mermaid
-flowchart TB
-    A[AI agent using the skill<br/>Claude Code / GitHub Copilot CLI / other SKILL.md-compatible agent]
-    B[Model layer<br/>Host agent LLM<br/>for example Claude / GPT / Gemini]
-    C[Skill layer<br/>conference-notes SKILL.md<br/>workflow, phases, guardrails]
-    D[Orchestration layer<br/>CLI calls + helper scripts<br/>parse_vtt.py / extract_frames.sh]
-
-    subgraph E[CLI tools]
-        E1[yt-dlp<br/>transcripts and video download]
-        E2[ffmpeg<br/>frame extraction]
-        E3[sips<br/>image conversion and resizing]
-        E4[gh<br/>repository and Pages setup]
-        E5[mkdocs<br/>site build and local serving]
-    end
-
-    subgraph F[Frameworks and libraries]
-        F1[mkdocs-material<br/>site theme]
-        F2[curl_cffi<br/>TLS impersonation for Vimeo]
-        F3[mlx-whisper<br/>local transcription]
-        F4[MLX<br/>Apple ML framework used by mlx-whisper]
-        F5[Python 3 and shell runtime]
-    end
-
-    G[Operating system<br/>primarily macOS<br/>sips built-in, Apple Silicon path for mlx-whisper]
-    H[Hardware<br/>CPU]
-    I[Apple Silicon GPU / acceleration<br/>used through MLX]
-
-    A --> B --> C --> D --> E
-    D --> F
-    E --> G
-    F --> G
-    G --> H
-    G --> I
+flowchart LR
+    A[Recording<br/>YouTube, Vimeo, X] --> B[Transcript<br/>and checks]
+    B --> C[Draft and<br/>screenshots]
+    C --> D[Page and site<br/>linked to the second]
 ```
 
-## [`yt-dlp`](https://github.com/yt-dlp/yt-dlp)
+1. **Transcript.** `yt-dlp` fetches the captions. Without usable captions,
+   the video is transcribed locally.
+2. **Checks.** The skill picks the most complete caption track, measures
+   words per minute to catch missing text, checks names against the slides,
+   and in panels reads the speaker's name tag at each quote.
+3. **Draft.** Notes, any AI draft, photos and the transcript are combined
+   into one page per talk.
+4. **Screenshots.** It first probes the recording to see whether there is
+   anything to show, then takes frames around the moments the text quotes.
+5. **Page.** Every quote and screenshot gets a link to its second in the
+   recording, and every external link is fetched before publishing.
+6. **Site.** A new MkDocs Material site on GitHub Pages, or a new page in a
+   site that already exists.
 
-Fetches transcripts and, when screenshots are wanted, the video itself.
-Used instead of `WebFetch` or a browser-automation tool because YouTube's
-page HTML doesn't contain the transcript (`WebFetch` only sees the footer)
-and a headless browser gets stuck on the cookie dialog. `yt-dlp` talks to
-YouTube's internal API directly and works for transcripts alone with
-`--skip-download` — no video needs to be downloaded unless screenshots are
-also wanted.
+## What's in the skill
 
-`yt-dlp` supports 1800+ sites beyond YouTube; the same approach generally
-works for any of them that ship native captions.
+| File | Content |
+|---|---|
+| `SKILL.md` | The main steps and checks, kept short so the agent loads it quickly |
+| `references/*.md` | Details the agent reads only when needed: Vimeo, local transcription, existing sites, sources without a recording, publishing |
+| `scripts/parse_vtt.py` | Turns captions into timestamped text, for both YouTube's rolling captions and ordinary subtitle files |
+| `scripts/extract_frames.sh` | Takes still frames at given timestamps |
 
-One download often brings several caption tracks for the same video. The
-skill prefers a manual track over the raw auto-caption track (`en-orig`),
-and that over an auto-generated `en` track, which can quietly drop most of
-the text. It also checks words per minute, because a gappy transcript reads
-fine and is still missing text.
+## The tools
 
-## [`ffmpeg`](https://ffmpeg.org/)
+### [`yt-dlp`](https://github.com/yt-dlp/yt-dlp)
 
-Extracts still frames from a downloaded video at specific timestamps, and is
-used for a quick multi-frame "probe" pass first to check whether a talk has
-any slides or screen-share worth capturing at all — some recordings are
-pure talking-head footage, and forcing a screenshot there adds no
-information a reader doesn't already get from the speaker's photo.
+Fetches captions, metadata and, when screenshots are wanted, the video. A web
+page fetch doesn't work for YouTube: the HTML has no transcript, and a
+headless browser gets stuck on the consent dialog. `yt-dlp` supports more
+than 1,700 sites; captions work the same way on those that have them.
 
-Two more uses come from real runs. In panels and webinars, auto-captions
-don't say who is speaking, so the skill crops the active speaker's name tag
-from a frame at each quote's timestamp before attributing it. To pick a
-screenshot, it tiles several candidate frames into one contact sheet with
-the `xstack` filter, because the right slide is often several seconds away
-from the quote.
+A single fetch often brings several caption tracks. The skill prefers a
+manual track, then the raw auto-caption track (`en-orig`), and only then the
+auto-generated `en` track, which can quietly drop much of the text. It can
+also fetch just two seconds of video around a point in time, which makes
+probing a long recording cheap.
 
-## [`sips`](https://ss64.com/mac/sips.html)
+### [`ffmpeg`](https://ffmpeg.org/)
 
-macOS's built-in image tool. Used twice: once to shrink HEIC originals into
-small JPEGs the agent can actually read (the Read tool rejects files over
-256KB), and again to produce the larger, higher-quality JPEGs that ship in
-the published site.
+Takes still frames at given timestamps, crops the name tag of the active
+speaker in panels, and tiles candidate frames into one contact sheet so the
+right slide can be found in one look.
 
-## [`curl_cffi`](https://github.com/lexiforest/curl_cffi) (Vimeo only)
+### [`sips`](https://ss64.com/mac/sips.html)
 
-Vimeo's player endpoint sits behind a Cloudflare Turnstile challenge that
-blocks plain HTTP clients — including plain `yt-dlp` — with a `401`
-regardless of headers, because it's TLS-fingerprint based bot detection, not
-a missing header. `yt-dlp --impersonate chrome` (via `curl_cffi`) makes the
-request look like a real Chrome TLS handshake, which passes the challenge
-without needing cookies or a manual browser step.
+macOS's built-in image tool. It converts HEIC photos to small JPEG previews
+the agent can read, and to larger JPEGs for the published site.
 
-## [`mkdocs`](https://www.mkdocs.org/) + [`mkdocs-material`](https://squidfunk.github.io/mkdocs-material/)
+### [`mlx-whisper`](https://github.com/ml-explore/mlx-examples/tree/main/whisper)
 
-Builds and serves the published site itself — the actual output of the
-whole skill.
+Transcribes locally on Apple Silicon when there are no usable captions.
+For Norwegian, the skill uses the National Library of Norway's
+[NB-Whisper](https://huggingface.co/NbAiLab/nb-whisper-large), which in the
+authors' [evaluation](https://arxiv.org/abs/2402.01917) makes a third as many
+word errors as OpenAI's Large-v3 on NST Bokmål (2.2% against 6.8%) and about
+two thirds as many on FLEURS (6.6% against 10.4%). For other
+platforms, see [Platforms and limitations](limitations.md).
 
-## [`gh`](https://cli.github.com/)
+### [`curl_cffi`](https://github.com/lexiforest/curl_cffi) (Vimeo only)
 
-GitHub's CLI. Creates the repository, pushes it, and — critically — fixes a
-GitHub Pages default that would otherwise serve `README.md` instead of the
-built site (see the skill's own Phase 5 for the exact `gh api` call this
-requires).
+Vimeo's player is often behind a Cloudflare bot check that answers plain HTTP
+clients with `401`, whatever headers they send. With `curl_cffi` installed,
+`yt-dlp --impersonate chrome` presents itself like a real Chrome browser,
+which in practice gets through without cookies.
 
-## [`mlx-whisper`](https://github.com/ml-explore/mlx-examples/tree/main/whisper) (Vimeo only, Apple Silicon)
+### [`mkdocs`](https://www.mkdocs.org/) and [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/)
 
-Vimeo recordings typically ship no captions at all, unlike YouTube's
-auto-subs — so the skill transcribes locally. `mlx-whisper` uses the GPU via
-Apple's MLX framework and is much faster than CPU-only Whisper. This is an
-Apple Silicon-specific choice, not a general one — the skill doesn't
-currently document a non-Apple-Silicon transcription path.
+Build and serve the site. `mkdocs build --strict` stops on broken file links;
+the skill also greps the log for broken anchors, which only print a notice.
 
-For Norwegian specifically, the skill's Phase 0b now documents converting
-[NB-Whisper](https://huggingface.co/NbAiLab/nb-whisper-large) — the National
-Library of Norway's own fine-tune, trained on 66,000 hours of NRK, Storting,
-and National Library speech — to MLX once per machine, and pointing
-`mlx-whisper` at that local conversion instead of the default model. Same
-inference speed as `large-v3` on the same hardware once converted; the
-accuracy gain is free from then on. Worth knowing if you're adapting this
-skill for another lower-resource language: check whether a domain-specific
-fine-tune exists on Hugging Face before assuming the general-purpose model is
-good enough, and verify with a real transcript rather than trusting published
-benchmark numbers alone — a distilled/turbo variant of NB-Whisper looked
-attractive on paper but turned out to drop entire sentences in testing, a gap
-the benchmarks (measured on the full model) didn't surface.
+### [`gh`](https://cli.github.com/)
 
+Creates the repository and points GitHub Pages at the `gh-pages` branch that
+`mkdocs gh-deploy` writes to, so Pages serves the site and not the README.

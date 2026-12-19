@@ -1,64 +1,87 @@
 # conference-notes
 
-A Claude Code / Copilot CLI agent skill that turns raw conference material —
-personal notes, an AI-generated draft, session photos, and a talk recording
-(YouTube, Vimeo, or any other [yt-dlp](https://github.com/yt-dlp/yt-dlp)-supported
-source) — into a complete conference write-up, published as an
-[MkDocs Material](https://squidfunk.github.io/mkdocs-material/) site on GitHub
-Pages: one enriched page per talk, quote-grounded screenshots, and links back
-to the exact timestamp in the source recording.
+[![CI](https://github.com/hkvalheim/conference-notes/actions/workflows/ci.yml/badge.svg)](https://github.com/hkvalheim/conference-notes/actions/workflows/ci.yml)
+[![Docs](https://github.com/hkvalheim/conference-notes/actions/workflows/deploy.yml/badge.svg)](https://hkvalheim.github.io/conference-notes/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-📖 **Full docs, security considerations, and use cases:**
-https://hkvalheim.github.io/conference-notes/
+An agent skill for Claude Code, GitHub Copilot and other assistants that read
+`SKILL.md`. It turns a talk recording (YouTube, Vimeo, X or another
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) source), plus any notes, AI draft
+or photos you have, into a written-up page where every quote and screenshot
+links to the second it comes from. It can build a new
+[MkDocs Material](https://squidfunk.github.io/mkdocs-material/) site on
+GitHub Pages, or add the talk to a site you already have.
 
-![A talk page produced by this skill: an extracted slide screenshot with a link back to the exact moment in the recording](assets/example-output.png)
-*A real talk page from [javazone-2026](https://hkvalheim.github.io/javazone-2026/), a site generated with this skill — note the "▶ Se dette i opptaket" link right under the screenshot, linking back to that exact second in the recording. One of the [use cases](https://hkvalheim.github.io/conference-notes/use-cases/standalone-site/) on the docs site.*
+📖 **Docs:** https://hkvalheim.github.io/conference-notes/
+
+![A talk page made with the skill: a slide screenshot with a link to the same moment in the recording](assets/example-output.png)
+*From [javazone-2026](https://hkvalheim.github.io/javazone-2026/), a site built with this skill. The "▶ Se dette i opptaket" link under the screenshot opens the recording at that second.*
 
 ## What it does
 
-- Fetches a talk's transcript (native captions when available, local
-  Whisper transcription when not) and parses it into clean, timestamped text.
-- Extracts screenshots from the moments a quote or claim in the write-up
-  already supports — never a blind, evenly-spaced sample.
-- Combines notes, AI drafts, photos, and transcript into one markdown page
-  per talk, with every quote and image linked back to its source timestamp.
-- Scaffolds and deploys an MkDocs Material site on GitHub Pages, or — via its
-  documented fork pattern — adapts into an existing site instead.
+- Fetches captions, picks the most complete track and checks it for missing
+  text and misspelled names, or transcribes locally when there are no usable
+  captions.
+- Confirms who is speaking in panels by reading the name tag on screen.
+- Takes screenshots at the moments the text quotes, after checking that the
+  talk has slides at all.
+- Links every quote and screenshot to its moment, and fetches every link
+  before publishing.
+- Builds and deploys a new site, or writes into an existing one.
+
+In use: [javazone-2026](https://hkvalheim.github.io/javazone-2026/) (8 talks)
+and the [SDLC knowledge base](https://hkvalheim.github.io/sdlc/) (80+ posts,
+through a project-local fork).
 
 ## Install
 
-Pick one:
-
 ```bash
-# GitHub CLI (native agent-skills support)
+# GitHub CLI 2.90+ (gh skill is in public preview)
 gh skill install hkvalheim/conference-notes conference-notes
 
-# npx skills
+# Node.js 22.20+
 npx skills add hkvalheim/conference-notes
 
-# Manual clone + install script
+# Clone and copy
 git clone https://github.com/hkvalheim/conference-notes.git
 cd conference-notes
-./install.sh claude-code            # or: claude-code-project, copilot, copilot-agents, copilot-project, custom <dest>
+./install.sh claude-code    # or: claude-code-project, copilot, copilot-agents, copilot-project, github-project, custom <dest>
 ```
 
-Re-run `./install.sh <target>` after `git pull` to resync an installed copy
-with this repo.
+The skill needs `yt-dlp`, `ffmpeg` and `mkdocs-material`, plus `gh` for new
+sites. It is built and tested on macOS with Apple Silicon. See
+[Installation](https://hkvalheim.github.io/conference-notes/installation/) and
+[Platforms and limitations](https://hkvalheim.github.io/conference-notes/limitations/).
 
 ## Repository layout
 
 ```
-skills/conference-notes/   # the skill itself (SKILL.md + scripts/) - the installable unit
-docs/                       # this repo's own documentation site source
+skills/conference-notes/   # the skill: SKILL.md, references/, scripts/
+tests/                     # tests for the helper scripts
+docs/                      # this documentation site
 mkdocs.yml
 install.sh
+CHANGELOG.md
 ```
 
-See the [docs site](https://hkvalheim.github.io/conference-notes/) for the CLI
-tools this skill relies on, security considerations before running it, and
-worked examples (a standalone conference site, and a project-local fork that
-writes into an existing site).
+## Development
+
+```bash
+python3 -m pytest tests          # scripts, golden caption files, the skill's rules
+mkdocs build --strict            # docs
+```
+
+The tests run without a model or network, in CI on every pull request:
+
+- `tests/test_skill_invariants.py` checks `SKILL.md` against Anthropic's
+  authoring guidance (under 500 lines, a description of at most 1,024
+  characters, every reference linked one level deep) and keeps a list of
+  rules that must not disappear in a rewrite. Reword a rule on purpose, and
+  you update its entry in the same change.
+- `tests/test_golden.py` runs `parse_vtt.py` on caption files in real
+  YouTube, Whisper and manual formats and compares with a stored expected
+  output. See [tests/fixtures/golden/README.md](tests/fixtures/golden/README.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
