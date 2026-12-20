@@ -10,12 +10,29 @@ change. It writes where the skill came from (repository, ref and tree SHA)
 into the installed copy's front matter.
 
 ```bash
-gh skill install hkvalheim/conference-notes conference-notes
+gh skill install hkvalheim/conference-notes conference-notes \
+  --agent claude-code --scope user
 ```
 
+`--scope` defaults to `project`, which installs into the repository you are
+standing in. `--scope user` makes the skill available in every project.
+`--agent` picks the folder: `claude-code` for `~/.claude/skills`,
+`github-copilot` for `~/.copilot/skills`, and `universal` for
+`~/.agents/skills`, which several tools read. `gh skill install --help`
+lists every supported agent.
+
 To stay on a tagged release, add its version, for example
-`conference-notes@v1.0.0`. The tags are listed under
+`conference-notes@v1.2.0`, or pass `--pin v1.2.0`. The tags are listed under
 [Releases](https://github.com/hkvalheim/conference-notes/releases).
+
+To update later:
+
+```bash
+gh skill update --dry-run   # what would change
+gh skill update --all
+```
+
+A pinned install is left alone until you pass `--unpin`.
 
 ## Option 2: `npx skills add`
 

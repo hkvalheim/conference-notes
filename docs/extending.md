@@ -30,6 +30,9 @@ so the agent follows them every time.
    does. The agent decides when to use a skill from that text.
 6. If the site has older posts without screenshots, keep the retrofitting
    section from `references/existing-site.md`.
+7. Leave out what the general skill already does. Since 1.2.0 that includes
+   cross-linking, editing generated tables at their data file, and the
+   publishing rules. A fork that repeats them has two copies to keep in sync.
 
 See [the project-local fork use case](use-cases/project-fork.md) for a real
 example.
@@ -41,10 +44,19 @@ themselves. Check the [changelog](https://github.com/hkvalheim/conference-notes/
 now and then, and copy in changes to the transcript and screenshot steps and
 the scripts, even when your own publishing steps haven't changed.
 
+## Checking runs of a fork
+
+`evals/check_session.py` checks any run, fork or not. For conventions only
+your site has, such as fixed closing headings or a required co-author, add a
+profile next to the existing `--profile sdlc`, which checks the SDLC site's
+author list, closing sections and cross-links. See
+[Testing the skill](testing.md#level-3-checking-a-real-run).
+
 ## Contributing back
 
 If a run teaches you something that would help any site, such as a new
 caption problem, an `ffmpeg` error or a better check, open an issue or a pull
 request. Write it as a rule with one sentence on why, add it to the `RULES`
 list in `tests/test_skill_invariants.py` so a later rewrite can't drop it,
-and run `python3 -m pytest tests`.
+and run `python3 -m pytest tests`. A fix to `parse_vtt.py` gets a golden
+fixture in `tests/fixtures/golden/` with the caption format that broke it.
