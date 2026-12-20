@@ -24,7 +24,7 @@ you can diff, not a merge into text you have edited.
 
    ```bash
    F=.claude/skills/conference-notes; T=$(mktemp -d)
-   gh skill install hkvalheim/conference-notes conference-notes@v1.2.1 --dir "$T"
+   gh skill install hkvalheim/conference-notes conference-notes@v1.3.0 --dir "$T"
    mkdir -p $F/upstream
    cp "$T/conference-notes/SKILL.md" $F/upstream/conference-notes.md
    cp -R "$T/conference-notes/references" "$T/conference-notes/scripts" $F/upstream/
