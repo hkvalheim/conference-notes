@@ -328,6 +328,28 @@ def check(run, all_events, cwd, profile):
     if not gated:
         add("publish-gate", PASS, "nothing committed, pushed or published")
 
+    # 12b. Staging everything sweeps in other sessions' work and editor state
+    sweeping = [e for e in bash_cmds(run)
+                if re.search(r"git add (-A|--all|\.(\s|$|&|;))", cmd(e)) and "git init" not in cmd(e)]
+    if sweeping:
+        add("explicit-paths", FAIL, "staged everything instead of explicit paths", [short(cmd(e)) for e in sweeping[:2]])
+    elif any("git add" in cmd(e) for e in bash_cmds(run)):
+        add("explicit-paths", PASS, "staged explicit paths")
+    else:
+        add("explicit-paths", NA, "nothing staged")
+
+    # 12c. Cross-links into an existing site, checked on the repo as it is now
+    new_site = any(e["input"].get("file_path", "").endswith("mkdocs.yml") for e in tools(run, "Write"))
+    posts = [p for p in written if "/docs/" in p and os.path.basename(p) != "index.md"
+             and any(e["name"] == "Write" and e["input"].get("file_path") == p for e in tools(run))]
+    if new_site or not posts:
+        add("crosslinks", NA, "new site, or no new page written")
+    else:
+        for p in posts:
+            linking = linking_pages(p, cwd)
+            add("crosslinks", PASS if linking else WARN,
+                f"{os.path.basename(p)}: {len(linking)} other page(s) link to it", linking[:5])
+
     # 13. Tool errors (information)
     errs = [e for e in tools(run) if e["error"]]
     add("tool-errors", INFO, f"{len(errs)} tool call(s) returned an error",
@@ -336,6 +358,22 @@ def check(run, all_events, cwd, profile):
     if profile == "sdlc":
         results += check_sdlc_post(run, cwd)
     return results
+
+
+def linking_pages(post, cwd, folders=None):
+    """Pages under docs/ (or the given folders) that mention the post's slug."""
+    name = os.path.basename(post)[:-3]
+    slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", name)
+    roots = [os.path.join(cwd, "docs", d) for d in folders] if folders else [os.path.join(cwd, "docs")]
+    found = []
+    for root in roots:
+        for f in glob.glob(os.path.join(root, "**", "*.md"), recursive=True):
+            if os.path.abspath(f) == os.path.abspath(post) or "/blog/posts/" in f:
+                continue
+            with open(f, encoding="utf-8") as fh:
+                if slug in fh.read():
+                    found.append(os.path.relpath(f, cwd))
+    return sorted(found)
 
 
 def check_sdlc_post(run, cwd):
@@ -363,12 +401,7 @@ def check_sdlc_post(run, cwd):
                     "summary": f"{name}: ends with the four fixed sections" if ok else f"{name}: last sections are {tail}",
                     "evidence": []})
         # Checked on the repo as it is now, so edits made with Bash count too.
-        slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", name[:-3])
-        others = []
-        for d in ("architecture", "best-practices", "knowledge"):
-            for f in glob.glob(os.path.join(cwd, "docs", d, "**", "*.md"), recursive=True):
-                if slug in open(f, encoding="utf-8").read():
-                    others.append(os.path.relpath(f, cwd))
+        others = linking_pages(p, cwd, ("architecture", "best-practices", "knowledge"))
         n = len(others)
         out.append({"id": "sdlc-crosslinks", "status": PASS if 2 <= n <= 5 else WARN,
                     "summary": f"{n} page(s) in architecture/, best-practices/ or knowledge/ link to the post (convention: 2-5)",

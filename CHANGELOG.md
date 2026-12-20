@@ -5,6 +5,29 @@ All notable changes to the skill and its documentation. Versions follow
 skill is installed or run, a minor version adds steps or checks, a patch
 fixes errors.
 
+## [1.2.0] - Unreleased
+
+Rules for adding a talk to a site that already exists, taken from the SDLC
+site's own copy of the skill and written so any site can use them.
+
+### Added
+
+- Cross-linking: 2-5 existing pages that the talk genuinely confirms or
+  extends link to the new post, without forcing thin links, and the edits
+  are listed.
+- Generated pages: tables and counts built from data are changed in their
+  data file, and a new page goes into every list that names pages (`nav`,
+  `llms.txt` sections, index pages).
+- Publishing to a live site: deploy through the site's own pipeline and
+  confirm the run, check `git status` first, stage explicit paths, ask
+  before each commit and push, check locally in a browser.
+- Writing: takeaways as claims with why they matter, alt text that says what
+  is on the screen, the blog excerpt marker, following the site's practice
+  for crediting AI assistance, reusing transcripts from other repositories.
+- Seven more rules in the invariant test, and two checks in
+  `evals/check_session.py`: other pages linking to a new post, and staging
+  by path instead of `git add -A`.
+
 ## [1.1.0] - 2026-12-19
 
 Lessons from more than 80 real runs, a fact check of the docs, and a shorter
@@ -67,5 +90,6 @@ Lessons from more than 80 real runs, a fact check of the docs, and a shorter
 
 Initial public release.
 
+[1.2.0]: https://github.com/hkvalheim/conference-notes/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/hkvalheim/conference-notes/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/hkvalheim/conference-notes/releases/tag/v1.0.0

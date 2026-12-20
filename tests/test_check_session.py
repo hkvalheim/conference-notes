@@ -105,3 +105,24 @@ def test_each_check_reports_once(tmp_path):
         run = cs.run_slice(events, cs.find_runs(events), 0)
         ids = [r["id"] for r in cs.check(run, events, str(tmp_path), None)]
         assert len(ids) == len(set(ids)), ids
+
+
+def test_git_add_all_fails_but_new_site_template_does_not(tmp_path):
+    r = results(tmp_path, [("Bash", {"command": "git add -A && git commit -m x"}, "ok")])
+    assert r["explicit-paths"]["status"] == "FAIL"
+    r = results(tmp_path, [("Bash", {"command": "git init && git add . && git commit -m x"}, "ok")])
+    assert r["explicit-paths"]["status"] == "PASS"
+    r = results(tmp_path, [("Bash", {"command": "git add docs/blog/posts/a.md docs/images/a/"}, "ok")])
+    assert r["explicit-paths"]["status"] == "PASS"
+
+
+def test_crosslinks_counted_from_the_repo(tmp_path):
+    post = tmp_path / "docs/blog/posts/2026-12-20-my-talk.md"
+    post.parent.mkdir(parents=True)
+    post.write_text("# Talk")
+    write = ("Write", {"file_path": str(post), "content": "# Talk"}, "ok")
+    assert results(tmp_path, [write])["crosslinks"]["status"] == "WARN"
+    (tmp_path / "docs/practices.md").write_text("See [the talk](blog/posts/2026-12-20-my-talk.md).")
+    r = results(tmp_path, [write])
+    assert r["crosslinks"]["status"] == "PASS"
+    assert r["crosslinks"]["evidence"] == ["docs/practices.md"]

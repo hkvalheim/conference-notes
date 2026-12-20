@@ -1,9 +1,12 @@
 # Extending the skill
 
-The general skill can build a new site or add a talk to an existing one. If
-your site has conventions of its own, such as fixed closing sections,
-cross-links into other pages or a data file of sources, write them into a
-project-local copy of the skill so the agent follows them every time.
+The general skill can build a new site or add a talk to an existing one,
+including cross-links into the site's pages, editing generated tables at
+their data file, and publishing through the site's own pipeline. If your
+site has conventions the general skill can't know, such as the exact
+closing headings, the language, which folders hold reference pages or the
+format of its data files, write them into a project-local copy of the skill
+so the agent follows them every time.
 
 ## How to fork it
 

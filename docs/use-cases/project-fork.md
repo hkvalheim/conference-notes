@@ -29,7 +29,9 @@ Running the skill on dozens of talks in one site surfaced most of the checks
 now in the general version: choosing the `en-orig` caption track, reading
 speakers' name tags in panels, computing anchors for Norwegian headings,
 cheap probing with two-second downloads, and pixel-matching when adding
-timestamp links to published images.
+timestamp links to published images. Since 1.2.0 its rules for
+cross-linking, generated pages and publishing to a live site are in the
+general skill too; the fork keeps only what is specific to this site.
 
 See [Extending the skill](../extending.md) to set up a fork in your own
 repository.
