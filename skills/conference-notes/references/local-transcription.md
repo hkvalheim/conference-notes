@@ -25,7 +25,27 @@ mlx_whisper media/TALK-SLUG/source.mp4 --language en \
   --output-format vtt --output-dir media/TALK-SLUG/
 ```
 
-Set `--language` to the talk's language.
+Set `--language` to the talk's language, and check what that language is
+first. A wrong `--language` doesn't fail: Whisper translates into the
+language you named, and the result reads like a real transcript. In one
+test an English JavaZone talk run with `--language no` came out in
+Norwegian ("kubeinertes løpetid" for "Kubernetes runtime"), so every quote
+from it would have been invented. A Norwegian speaker name or a Norwegian
+conference says nothing about the language of the talk.
+
+Detect the language on 30 seconds of audio, with a standard Whisper model
+and no `--language`:
+
+```bash
+ffmpeg -y -loglevel error -ss 300 -t 30 -i media/TALK-SLUG/source.mp4 -vn /tmp/lang.wav
+mlx_whisper /tmp/lang.wav --model mlx-community/whisper-large-v3-turbo \
+  --output-format txt --output-dir /tmp/lang 2>&1 | grep "Detected language"
+```
+
+Don't detect with NB-Whisper: it reported "Norwegian" for the same English
+audio. Pick the start time after any intro music or host. After a full run,
+a words-per-minute figure well below 130 and technical terms translated
+word for word are signs that the language was wrong.
 
 A model in `~/.cache/huggingface/hub` does not mean the CLI is installed. The
 models stay cached after the venv that installed `mlx_whisper` is gone, so
@@ -86,7 +106,8 @@ mlx_whisper media/TALK-SLUG/source.mp4 --language no \
   --output-format vtt --output-dir media/TALK-SLUG/
 ```
 
-It runs as fast as `whisper-large-v3-mlx` on the same machine (about 46
+Use it only for talks you have checked are in Norwegian (see above). It
+runs as fast as `whisper-large-v3-mlx` on the same machine (about 46
 seconds for a five-minute clip on an M4).
 
 **Don't use `NbAiLab/nb-whisper-large-distil-turbo-beta` to save time.** It

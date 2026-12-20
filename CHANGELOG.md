@@ -5,6 +5,18 @@ All notable changes to the skill and its documentation. Versions follow
 skill is installed or run, a minor version adds steps or checks, a patch
 fixes errors.
 
+## [1.2.1] - Unreleased
+
+### Fixed
+
+- Local transcription: detect the talk's language on 30 seconds of audio
+  with a standard Whisper model before choosing `--language` and the model.
+  A wrong `--language` doesn't fail: Whisper translates, and the result
+  looks like a real transcript. An English JavaZone talk run with
+  `--language no` came out in Norwegian. NB-Whisper can't be used to detect
+  the language, because it reported "Norwegian" for the same English audio.
+- One more rule in the invariant test.
+
 ## [1.2.0] - 2026-12-20
 
 Rules for adding a talk to a site that already exists, taken from the SDLC

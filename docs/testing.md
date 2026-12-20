@@ -26,7 +26,7 @@ text and checks:
   stays under 500 lines, the `name` matches the folder, the `description`
   says when to use the skill, every relative link resolves, every reference
   file is linked from `SKILL.md`, and the scripts it names exist and can run.
-- **Rules that must not disappear.** A list, `RULES`, holds 22 rules learned
+- **Rules that must not disappear.** A list, `RULES`, holds 23 rules learned
   from real runs, each with a phrase that must still be found somewhere in
   the skill. Examples are choosing the `en-orig` caption track, reading a
   panel speaker's name tag at each quote, computing anchors instead of

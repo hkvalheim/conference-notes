@@ -51,6 +51,10 @@ Windows. The alternatives in the table have not been tested with this skill.
   often for the auto-generated `en` track only. The skill retries, asks for
   the tracks by name, and checks which files were written instead of
   trusting the error line. The `en-orig` track usually comes through.
+- Local transcription with the wrong `--language` translates instead of
+  failing. The skill detects the language on a short clip first, with a
+  standard Whisper model, since NB-Whisper reports Norwegian for English
+  audio.
 - Auto-captions spell unfamiliar names as they sound. The skill checks them
   against slides and official pages, which takes a few extra minutes per
   talk.

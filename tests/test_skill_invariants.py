@@ -161,6 +161,9 @@ RULES = [
     ("verify-status-claims",
      "a closed issue is not always a fixed one",
      ["stateReason"]),
+    ("detect-language-first",
+     "a wrong --language makes Whisper translate silently, inventing every quote",
+     ["Detected language", "translates into the"]),
 ]
 
 
