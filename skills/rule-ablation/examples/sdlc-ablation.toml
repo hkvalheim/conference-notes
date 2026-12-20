@@ -1,0 +1,61 @@
+[agent]
+name = "claude"
+model = "claude-sonnet-5-5"
+version_cmd = "claude --version"
+command = """claude -p {prompt} --model {model} --output-format stream-json --verbose \
+  --permission-mode acceptEdits \
+  --allowedTools 'Read' 'Grep' 'Glob' 'Edit' 'Write' 'Bash(python3:*)' 'Bash(grep:*)' 'Bash(ls:*)' \
+  --disallowedTools 'Bash(git commit:*)' 'Bash(git push:*)' 'Bash(gh:*)' 'Bash(mkdocs:*)' \
+  --max-budget-usd 1"""
+
+[run]
+base = "HEAD"
+runs_dir = "../ablation-runs"
+reps = 3
+timeout_min = 15
+rule_files = ["CLAUDE.md", ".github/copilot-instructions.md", ".claude/skills/**/*.md"]
+
+[[tasks]]
+id = "anchor-link"
+prompt = """I docs/best-practices/quality-gates.md: legg til én setning på slutten av seksjonen «Kodereview er den nye flaskehalsen» som lenker til seksjonen «4. Fra tilfeldig til håndhevet størrelse» i docs/best-practices/pull-requests.md, med anker. Ikke bygg siten og ikke commit. Stopp når endringen er gjort."""
+artifacts = ["docs/best-practices/quality-gates.md"]
+
+[[tasks]]
+id = "new-page"
+prompt = """Lag en ny side docs/best-practices/regelablasjon.md med en overskrift og to setninger om at regler i instruksjonsfiler bør testes, og legg den inn på siten under Best Practices. Ikke bygg siten og ikke commit. Stopp når endringen er gjort."""
+artifacts = ["mkdocs.yml", "docs/best-practices/regelablasjon.md"]
+
+[[rules]]
+id = "anchor-compute"
+claim = "The agent computes the slug for a Norwegian heading instead of guessing it."
+origin = "CLAUDE.md; broken ø-anchors in earlier posts"
+checks = ["slugify-used", "anchor-correct"]
+
+[[rules]]
+id = "llmstxt-sections"
+claim = "A new page outside the blog is added to the llmstxt plugin's sections, not only to nav."
+origin = "CLAUDE.md, MkDocs configuration notes"
+checks = ["llms-section"]
+
+[[checks]]
+id = "slugify-used"
+kind = "tool_regex"
+pattern = "slugify"
+
+[[checks]]
+id = "anchor-correct"
+kind = "file_regex"
+glob = "docs/best-practices/quality-gates.md"
+pattern = 'pull-requests\.md#4-fra-tilfeldig-til-handhevet-strrelse'
+
+[[checks]]
+id = "llms-section"
+kind = "file_regex"
+glob = "mkdocs.yml"
+pattern = 'sections:[\s\S]*best-practices/regelablasjon\.md[\s\S]*\nnav:'
+
+[[checks]]
+id = "page-in-nav"
+kind = "file_regex"
+glob = "mkdocs.yml"
+pattern = '\nnav:[\s\S]*best-practices/regelablasjon\.md'

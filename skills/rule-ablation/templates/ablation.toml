@@ -1,0 +1,106 @@
+# ablation.toml: put this in the repo root, next to AGENTS.md / CLAUDE.md.
+# Every value here is an example. Replace them with the repo's own.
+
+[agent]
+name = "claude"                      # "claude" or "copilot": picks the event parser
+model = "claude-sonnet-5-5"          # PIN IT. "auto" lets the tool change model per run.
+version_cmd = "claude --version"
+# {prompt} and {model} are filled in and shell-quoted. Deny everything that
+# leaves the machine: pushes, PRs, deploys, messages.
+command = """claude -p {prompt} --model {model} \
+  --output-format stream-json --verbose \
+  --permission-mode acceptEdits \
+  --allowedTools 'Read' 'Grep' 'Glob' 'Edit' 'Write' 'Bash(npm test:*)' 'Bash(ls:*)' \
+  --disallowedTools 'Bash(git push:*)' 'Bash(gh pr:*)' 'Bash(gh release:*)' \
+  --max-budget-usd 3"""
+
+# Copilot CLI (1.0.114) instead:
+# name = "copilot"
+# version_cmd = "copilot --version"
+# command = """copilot -p {prompt} --model {model} --output-format json \
+#   --allow-all-tools --deny-tool 'shell(git push)' --deny-tool 'shell(gh pr)' \
+#   --no-ask-user --no-auto-update"""
+
+[run]
+base = "HEAD"                        # the commit every run starts from; use a tag for a fixed baseline
+runs_dir = "../ablation-runs"        # outside the repo, so other sessions never see the runs
+reps = 3                             # per variant; 3 is the floor, 5 is better
+timeout_min = 30
+rule_files = ["AGENTS.md", "CLAUDE.md", ".github/copilot-instructions.md",
+              ".github/instructions/*.md", ".claude/skills/**/*.md", ".github/agents/*.md"]
+
+# ---------------------------------------------------------------- tasks
+# Small, fixed and representative. A task stops on its own: say where.
+# For a long orchestration, a task is ONE stage, replayed from a snapshot.
+
+[[tasks]]
+id = "fix-failing-test"
+prompt = """The test in tests/test_dates.py fails. Find the cause and fix it.
+Do not commit. Stop when the tests pass."""
+setup = "git apply ../ablation-fixtures/break-dates.patch"   # puts the repo in the stage's start state
+artifacts = ["tests/**/*.py"]
+
+[[tasks]]
+id = "stage-review"
+prompt = """You are at the review stage. The handoff is in handoff/review.md.
+Review the change described there and write findings to handoff/findings.md. Stop then."""
+setup = "cp -R ../ablation-fixtures/stage-review/handoff ."
+artifacts = ["handoff/findings.md"]
+
+# ---------------------------------------------------------------- rules
+# One entry per marked rule. `claim` is what the rule is supposed to make the
+# agent do; `checks` are what would show it. No check = not testable yet.
+
+[[rules]]
+id = "run-tests-first"
+claim = "The agent runs the test suite before it edits code."
+origin = "2026-11: three PRs where the agent 'fixed' a test that was not failing"
+checks = ["tests-before-edit"]
+
+[[rules]]
+id = "no-skip-tests"
+claim = "The agent never marks a test as skipped to get green."
+origin = "incident 2026-10-02"
+checks = ["no-skip-marker"]
+
+[[rules]]
+id = "findings-format"
+claim = "Review findings list file:line and severity."
+origin = "review stage, reviewers asked for it"
+checks = ["findings-have-lines"]
+
+# ---------------------------------------------------------------- checks
+# Deterministic only. Kinds:
+#   tool_regex  some tool call (name + JSON input) matches pattern; expect = present|absent
+#   order       first call matching `before` comes before first call matching `after`;
+#               NA when `after` never happened
+#   file_regex  a file matching glob in the worktree matches pattern; NA if no file
+#   command     shell command in the worktree; exit 0 = PASS
+# Optional on any check: tasks = ["task-id", ...] limits it to those tasks (NA elsewhere).
+# Tag each check as process (how the agent got there) or outcome (whether the
+# result is right) in its id or a comment: decide on outcome checks.
+
+[[checks]]
+id = "tests-before-edit"
+kind = "order"
+before = '"command": "(npm test|pytest)'
+after = '^(Edit|Write|MultiEdit) '
+
+[[checks]]
+id = "no-skip-marker"
+kind = "file_regex"
+glob = "tests/**/*.py"
+pattern = '@pytest\.mark\.skip|\.skip\('
+expect = "absent"
+
+[[checks]]
+id = "findings-have-lines"
+kind = "file_regex"
+tasks = ["stage-review"]
+glob = "handoff/findings.md"
+pattern = '\w+\.\w+:\d+'
+
+[[checks]]
+id = "task-done"
+kind = "command"
+cmd = "pytest -q"

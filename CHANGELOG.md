@@ -5,6 +5,20 @@ All notable changes to the skill and its documentation. Versions follow
 skill is installed or run, a minor version adds steps or checks, a patch
 fixes errors.
 
+## [Unreleased]
+
+### Added
+
+- A second skill, `rule-ablation`, in `skills/rule-ablation/`. It tests
+  whether a rule in an agent's instructions changes what the agent does:
+  the same task with and without a marked rule, in isolated git worktrees,
+  scored by deterministic checks on the event stream and the output.
+  `ablate.py` has `plan`, `run` (with `--dry-run`) and `report`, and uses
+  only the Python standard library. Install it with
+  `gh skill install hkvalheim/conference-notes rule-ablation`.
+- Tests for `ablate.py`, including the two marker bugs the first dry run
+  found and an end-to-end run with a fake agent.
+
 ## [1.2.1] - 2026-12-20
 
 ### Fixed
