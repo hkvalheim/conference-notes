@@ -10,39 +10,56 @@ so the agent follows them every time.
 
 ## How to fork it
 
-1. Copy `skills/conference-notes/` into your repository:
-   - `.claude/skills/conference-notes/` is read by Claude Code and GitHub
-     Copilot.
-   - `.github/skills/` or `.agents/skills/` is read by GitHub Copilot.
+Keep the general skill unchanged in an `upstream/` folder, and write only
+your site's rules in the fork's own `SKILL.md`. Then a new version is a copy
+you can diff, not a merge into text you have edited.
 
-   Claude Code loads skills in the project's `.claude/skills/` at startup.
-   Skills in a subfolder's `.claude/skills/` load the first time the agent
-   reads or edits a file in that subfolder.
-2. Keep the `scripts/` folder in your copy, so the fork works on a machine
-   without the general skill.
-3. Keep the transcript and screenshot steps (Phases 0 and 0.5) and the
-   `references/` files for Vimeo and local transcription as they are. They
-   don't depend on where the output goes.
-4. Replace what happens after the transcript with your site's rules: where
-   the page goes, its front matter, which pages it links into, and how it is
-   built and deployed.
-5. Rewrite the `description` in the front matter so it says what your fork
-   does. The agent decides when to use a skill from that text.
-6. If the site has older posts without screenshots, keep the retrofitting
-   section from `references/existing-site.md`.
-7. Leave out what the general skill already does. Since 1.2.0 that includes
-   cross-linking, editing generated tables at their data file, and the
-   publishing rules. A fork that repeats them has two copies to keep in sync.
+1. **Pick the folder.** `.claude/skills/conference-notes/` is read by Claude
+   Code and GitHub Copilot; `.github/skills/` or `.agents/skills/` by GitHub
+   Copilot. Claude Code loads skills in the project's `.claude/skills/` at
+   startup, and skills in a subfolder's `.claude/skills/` the first time the
+   agent reads or edits a file in that subfolder.
+2. **Copy a tagged release into `upstream/`,** with the general `SKILL.md`
+   renamed so the agent doesn't find two skills with the same name:
+
+   ```bash
+   F=.claude/skills/conference-notes; T=$(mktemp -d)
+   gh skill install hkvalheim/conference-notes conference-notes@v1.2.1 --dir "$T"
+   mkdir -p $F/upstream
+   cp "$T/conference-notes/SKILL.md" $F/upstream/conference-notes.md
+   cp -R "$T/conference-notes/references" "$T/conference-notes/scripts" $F/upstream/
+   chmod +x $F/upstream/scripts/*
+   ```
+
+   The front matter of `upstream/conference-notes.md` keeps the version
+   (`github-ref`). The scripts come along, so the fork works on a machine
+   without the general skill. Never edit anything in `upstream/`.
+3. **Write the fork's `SKILL.md`.** Give it the same `name`, and a
+   `description` that says what your fork does: the agent decides when to
+   use a skill from that text. Then:
+   - tell the agent to read `upstream/conference-notes.md` first, and
+     `upstream/references/existing-site.md` if it writes into a site that
+     exists;
+   - say where the scripts are (`upstream/scripts/`);
+   - say that this file wins where the two disagree.
+4. **Add only what the general skill can't know:** where the page goes, its
+   front matter and closing sections, the language, which pages it links
+   into, the format of the site's data files, and how the site is built and
+   deployed. Leave out what `upstream/` already covers. Since 1.2.0 that
+   includes cross-linking, editing generated tables at their data file,
+   retrofitting older posts, and the publishing rules.
 
 See [the project-local fork use case](use-cases/project-fork.md) for a real
-example.
+example: the SDLC site's fork is about 200 lines on top of `upstream/`.
 
 ## Keeping a fork in sync
 
-A fork is a copy, so changes in this repository don't reach it by
-themselves. Check the [changelog](https://github.com/hkvalheim/conference-notes/blob/main/CHANGELOG.md)
-now and then, and copy in changes to the transcript and screenshot steps and
-the scripts, even when your own publishing steps haven't changed.
+Changes in this repository don't reach a fork by themselves. When a new
+version is released (see the
+[changelog](https://github.com/hkvalheim/conference-notes/blob/main/CHANGELOG.md)),
+repeat step 2 with the new tag after removing the old `upstream/references`
+and `upstream/scripts`, and read `git diff`. Then look through your own
+`SKILL.md` for rules the new version made general, and delete them there.
 
 ## Checking runs of a fork
 
