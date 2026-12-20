@@ -34,6 +34,21 @@ gh skill update --all
 
 A pinned install is left alone until you pass `--unpin`.
 
+### The second skill: `rule-ablation`
+
+Since 1.3.0 the repository also has `skills/rule-ablation/`. It tests
+whether a rule in an agent's instructions changes what the agent does, by
+running the same task with and without the rule in isolated git worktrees.
+It doesn't depend on `conference-notes` and installs on its own:
+
+```bash
+gh skill install hkvalheim/conference-notes rule-ablation \
+  --agent claude-code --scope user
+```
+
+It needs Python 3.11 or later and git. `install.sh` (option 3) installs only
+`conference-notes`.
+
 ## Option 2: `npx skills add`
 
 Needs Node.js 22.20 or later.

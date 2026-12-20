@@ -5,7 +5,7 @@ All notable changes to the skill and its documentation. Versions follow
 skill is installed or run, a minor version adds steps or checks, a patch
 fixes errors.
 
-## [Unreleased]
+## [1.3.0] - 2026-12-21
 
 ### Added
 
