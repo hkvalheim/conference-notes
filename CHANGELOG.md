@@ -5,7 +5,7 @@ All notable changes to the skill and its documentation. Versions follow
 skill is installed or run, a minor version adds steps or checks, a patch
 fixes errors.
 
-## [1.2.0] - Unreleased
+## [1.2.0] - 2026-12-20
 
 Rules for adding a talk to a site that already exists, taken from the SDLC
 site's own copy of the skill and written so any site can use them.
