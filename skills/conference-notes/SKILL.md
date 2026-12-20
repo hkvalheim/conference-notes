@@ -15,7 +15,7 @@ screenshot linked back to its moment in the recording.
 | The user wants to… | Do this |
 |---|---|
 | Build a new site for a conference | Phases 0-5 below, then [references/publishing.md](references/publishing.md) |
-| Add one talk to a site that already exists | Phases 0-2, then [references/existing-site.md](references/existing-site.md). Skip Phases 3 and 5. |
+| Add one talk to a site that already exists | Phases 0-2, then [references/existing-site.md](references/existing-site.md): match the site, cross-link into it, publish through its own pipeline. Skip Phases 3 and 5. |
 | Add screenshots or timestamp links to older posts | [references/existing-site.md](references/existing-site.md), section "Retrofitting" |
 | Write up an event, product or codebase with no talk recording | [references/sources-without-recording.md](references/sources-without-recording.md) |
 | Use a Vimeo recording | Phase 0, then [references/vimeo.md](references/vimeo.md) |
@@ -296,6 +296,13 @@ transcript usually has the numbers and anecdotes the others miss.
 - **Structure:** introduction (who, where, when, with the source link) →
   one section per idea, with images where the point is made → key takeaways
   → sources. An existing site's own structure wins over this.
+- **Takeaways:** about three, each a claim and why it matters: what a
+  reader should remember after closing the tab, not a summary of the
+  sections above. A conclusion, if the site has one, says what to do
+  differently.
+- **Alt text:** describe what is on the screen (the slide's title, the
+  numbers, what the diagram shows), not just the topic. It is what a screen
+  reader reads and what search finds.
 - **Quotes:** verbatim, attributed, in the original language, and short:
   a sentence or two, not paragraphs. Paraphrase the rest.
 - **Links to the moment:** after every quote and every screenshot, add
@@ -330,6 +337,8 @@ transcript usually has the numbers and anecdotes the others miss.
 
 - **Index page:** for a new site, `docs/index.md` lists the talks, the themes
   that cut across them and a short glossary.
+- **AI assistance:** follow the site's practice for crediting it (an author
+  entry, a note, nothing). If the site has none yet, ask once.
 
 ---
 
@@ -357,6 +366,10 @@ the live site, as described in
 [references/publishing.md](references/publishing.md). Ask before making a
 repository public, and before any push or deploy.
 
+For a site that already exists, publish through its own pipeline instead:
+see "Publishing to a live site" in
+[references/existing-site.md](references/existing-site.md).
+
 ---
 
 ## Before publishing
@@ -368,6 +381,10 @@ publishing.
 
 **Browser cookies.** `--cookies-from-browser` reads live session cookies.
 Use it only after the other Vimeo steps have failed.
+
+**Commits.** Run `git status --short` first: changes you didn't make may be
+another session's work, so stop and ask. Stage explicit paths, never
+`git add -A`, and ask before each commit and push.
 
 **Corrections.** A published site should give speakers a way to ask for a
 correction or removal: an issue link or an email address in the footer.
@@ -391,6 +408,13 @@ correction or removal: an issue link or an email address in the footer.
 - [ ] `mkdocs build --strict` is clean, with no "does not contain an anchor"
       lines
 - [ ] Each post has an explicit date, and posts are in date order
+- [ ] Every image has alt text that says what is on the screen
+- [ ] On an existing site: 2-5 pages that the talk genuinely confirms or
+      extends link to the new post, and those edits are listed
+- [ ] Generated tables and counts were changed in their data file, and a new
+      page is in every list that names pages
+- [ ] Only your own files were staged, by path, and the deploy run after the
+      push succeeded
 - [ ] Photos show no bystanders who haven't agreed to it
 - [ ] For a new site: Pages serves `gh-pages`, and the live site shows the
       theme and the right title

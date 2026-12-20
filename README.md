@@ -94,7 +94,9 @@ the agent said. The checks cover:
   download;
 - whether `parse_vtt.py` ran with `--duration`;
 - whether HTML entities leaked into the transcript;
-- whether frames were looked at, and whether timestamp links were written.
+- whether frames were looked at, and whether timestamp links were written;
+- whether other pages link to a new post, and whether files were staged by
+  path rather than with `git add -A`.
 
 Every commit, push and publish is listed next to the user message before it,
 for a person to judge.
