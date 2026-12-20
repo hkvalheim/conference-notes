@@ -27,6 +27,9 @@ site's own copy of the skill and written so any site can use them.
 - Seven more rules in the invariant test, and two checks in
   `evals/check_session.py`: other pages linking to a new post, and staging
   by path instead of `git add -A`.
+- Docs: a page on testing the skill and checking real runs, `gh skill`
+  scope, agent, pinning and update, the publishing rules on the home, how
+  it works, security and extending pages, and current tested versions.
 
 ## [1.1.0] - 2026-12-19
 

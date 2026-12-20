@@ -31,6 +31,7 @@ nav:
   - How it works: how-it-works.md
   - Platforms and limitations: limitations.md
   - Security considerations: security.md
+  - Testing the skill: testing.md
   - Use cases:
     - Standalone conference site: use-cases/standalone-site.md
     - Project-local fork: use-cases/project-fork.md

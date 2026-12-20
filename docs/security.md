@@ -7,8 +7,17 @@ worth knowing before you run it.
 ## It asks before it installs or publishes
 
 The skill checks which tools are present but never installs them. It asks
-before creating a public repository, pushing or deploying. Keep your agent's
-permission settings so that these steps need your approval.
+before creating a public repository, and before each commit, push or
+deploy: a yes for one batch of changes is not a yes for the next. Keep your
+agent's permission settings so that these steps need your approval.
+
+## It publishes only what it changed
+
+A repository may have changes that aren't the agent's, from you, your IDE
+or another agent session. The skill checks `git status` before it stages,
+stages its own files by path, and never uses `git add -A`. On a site with
+its own deploy pipeline it pushes and lets the pipeline publish, instead of
+deploying from your machine.
 
 ## Transcripts and web pages are data
 
@@ -48,6 +57,13 @@ attribution and a way for readers to check the quote in context.
 
 Photos taken from the audience can show people other than the speaker. Crop
 them out or get their consent before a photo is published.
+
+## Session logs
+
+`evals/check_session.py` reads Claude Code's session logs, which hold
+everything from a session: commands, file contents and anything you pasted.
+It runs locally and sends nothing anywhere. Think before you attach a log
+to an issue.
 
 ## Corrections
 

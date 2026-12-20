@@ -41,6 +41,14 @@ conference, or add one talk to a site you already have.
   name tag on screen.
 - **It checks links and claims before publishing.** Every link is fetched,
   and a status such as "open" or "fixed" is checked against the current state.
+- **It respects the site it writes into.** In an existing site it links
+  the new page from two to five pages it genuinely relates to, edits
+  generated tables at their data file, and publishes through the site's own
+  pipeline: it checks `git status` first, stages files by path, and asks
+  before each commit and push.
+- **It is tested, and so are its runs.** Tests in CI fail if a rewrite drops
+  a rule learned from a real run, and a script checks a finished run from the
+  agent's session log. See [Testing the skill](testing.md).
 - **It handles the hard sources.** Vimeo (no captions, a bot check in front
   of the player) and Norwegian speech have tested fallbacks instead of
   trial and error.
@@ -52,7 +60,7 @@ conference, or add one talk to a site you already have.
   transcribed locally. See the [standalone use case](use-cases/standalone-site.md).
 - [**SDLC**](https://hkvalheim.github.io/sdlc/): a Norwegian knowledge base
   that uses a project-local copy of the skill to add talks to its blog, with
-  80+ posts so far. See the [project-local fork use case](use-cases/project-fork.md).
+  more than 80 posts so far. See the [project-local fork use case](use-cases/project-fork.md).
 
 ## Where to go next
 
@@ -60,6 +68,7 @@ conference, or add one talk to a site you already have.
 - [**How it works**](how-it-works.md): the steps, and the tools behind each one
 - [**Platforms and limitations**](limitations.md): what it has been tested on
 - [**Security considerations**](security.md): what to know before running it
+- [**Testing the skill**](testing.md): the tests, and how to check a real run
 - [**Extending the skill**](extending.md): adapting it to your own site
 
 Source, issues and changelog:

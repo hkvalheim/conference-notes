@@ -25,7 +25,13 @@ flowchart LR
 5. **Page.** Every quote and screenshot gets a link to its second in the
    recording, and every external link is fetched before publishing.
 6. **Site.** A new MkDocs Material site on GitHub Pages, or a new page in a
-   site that already exists.
+   site that already exists. In an existing site, two to five related pages
+   get a link to the new one, tables generated from data are changed in
+   their data file, and the page goes into every list that names pages,
+   such as `nav` and `llms.txt`.
+7. **Publish.** Through the site's own pipeline. The agent checks
+   `git status`, stages files by path, checks the page in a browser, asks
+   before each commit and push, and confirms that the deploy ran.
 
 ## What's in the skill
 
@@ -35,6 +41,10 @@ flowchart LR
 | `references/*.md` | Details the agent reads only when needed: Vimeo, local transcription, existing sites, sources without a recording, publishing |
 | `scripts/parse_vtt.py` | Turns captions into timestamped text, for both YouTube's rolling captions and ordinary subtitle files |
 | `scripts/extract_frames.sh` | Takes still frames at given timestamps |
+
+The repository around the skill also holds its tests and a script that
+checks real runs from the agent's session log. They are not installed with
+the skill. See [Testing the skill](testing.md).
 
 ## The tools
 

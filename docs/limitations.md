@@ -10,7 +10,8 @@ The skill was last run end to end with:
 | Claude Code | 2.1 |
 | yt-dlp | 2026.08.19 |
 | ffmpeg | 9.0 |
-| MkDocs / Material for MkDocs | 1.6 / 9.7 |
+| MkDocs / Material for MkDocs | 1.6 / 9.8 |
+| GitHub CLI (`gh skill`) | 2.108 |
 | Python | 3.13 and 3.14 |
 
 The installation paths for GitHub Copilot follow GitHub's documentation;
@@ -46,8 +47,10 @@ Windows. The alternatives in the table have not been tested with this skill.
 
 ## Known rough edges
 
-- YouTube's caption endpoint sometimes answers `429 Too Many Requests`. The
-  skill retries and asks for the tracks by name, which usually works.
+- YouTube's caption endpoint sometimes answers `429 Too Many Requests`,
+  often for the auto-generated `en` track only. The skill retries, asks for
+  the tracks by name, and checks which files were written instead of
+  trusting the error line. The `en-orig` track usually comes through.
 - Auto-captions spell unfamiliar names as they sound. The skill checks them
   against slides and official pages, which takes a few extra minutes per
   talk.
