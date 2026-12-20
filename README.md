@@ -38,6 +38,7 @@ through a project-local fork).
 ```bash
 # GitHub CLI 2.90+ (gh skill is in public preview)
 gh skill install hkvalheim/conference-notes conference-notes
+gh skill install hkvalheim/conference-notes rule-ablation   # optional, see below
 
 # Node.js 22.20+
 npx skills add hkvalheim/conference-notes
@@ -53,10 +54,24 @@ sites. It is built and tested on macOS with Apple Silicon. See
 [Installation](https://hkvalheim.github.io/conference-notes/installation/) and
 [Platforms and limitations](https://hkvalheim.github.io/conference-notes/limitations/).
 
+## Rule ablation
+
+`skills/rule-ablation/` is a separate skill, built while testing this one.
+It answers a question invariant tests can't: does a rule in `AGENTS.md`,
+`CLAUDE.md`, `copilot-instructions.md` or a skill actually change what the
+agent does? It runs the same small task with and without a marked rule, each
+run in its own git worktree outside the repo, and scores the agent's event
+stream and output with deterministic checks. It works with Claude Code
+(tested) and Copilot CLI (event parser not yet tested on real tool calls).
+The first real run, with results, is written up at
+[Regelablasjon](https://hkvalheim.github.io/sdlc/best-practices/regelablasjon/)
+(Norwegian).
+
 ## Repository layout
 
 ```
 skills/conference-notes/   # the skill: SKILL.md, references/, scripts/
+skills/rule-ablation/      # a second skill: tests whether agent rules change what the agent does
 tests/                     # tests for the helper scripts
 docs/                      # this documentation site
 mkdocs.yml
